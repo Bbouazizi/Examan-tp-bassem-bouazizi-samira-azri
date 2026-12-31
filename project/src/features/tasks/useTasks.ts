@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { cancelReminder } from '@/lib/notifications';
 import type { NewTask, Task, TaskKind, TaskStatus } from './taskRepository';
 import { useTaskRepository } from './useTaskRepository';
 
@@ -12,15 +14,17 @@ export function useTasks() {
     setTasks(await repo.all());
   }, [repo]);
 
-  useEffect(() => {
-    let active = true;
-    repo.all().then((rows) => {
-      if (active) setTasks(rows);
-    });
-    return () => {
-      active = false;
-    };
-  }, [repo]);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      repo.all().then((rows) => {
+        if (active) setTasks(rows);
+      });
+      return () => {
+        active = false;
+      };
+    }, [repo]),
+  );
 
   async function add(task: NewTask) {
     await repo.add(task);
@@ -28,12 +32,15 @@ export function useTasks() {
   }
 
   async function toggle(task: Task) {
-    await repo.setStatus(task.id, task.status === 'done' ? 'todo' : 'done');
+    const status = task.status === 'done' ? 'todo' : 'done';
+    await repo.setStatus(task.id, status);
+    if (status === 'done') await cancelReminder(task.id);
     await reload();
   }
 
   async function remove(id: number) {
     await repo.remove(id);
+    await cancelReminder(id);
     await reload();
   }
 
