@@ -13,7 +13,7 @@ flowchart TD
   L --> REST[API REST Nager.Date]
   L --> N[Notifications locales]
   L --> FB[Firebase Auth]
-  FB --> FS[(Firestore)]
+  L --> FS[(Firestore)]
 ```
 
 | Couche | Dossier | Rôle |
@@ -28,10 +28,10 @@ flowchart TD
 ![Écran principal](docs/slice.png)
 
 ## Règles de sécurité
-Brouillon des règles Firestore dans [DATA-MODEL.md](DATA-MODEL.md) : seuls les membres d'un groupe `studyGroups` le lisent (`request.auth.uid in memberIds`) et seul son créateur le modifie ou le supprime.
+Règles Firestore dans [firestore.rules](firestore.rules), expliquées dans [DATA-MODEL.md](DATA-MODEL.md) : seuls les membres d'un groupe `studyGroups` le lisent (`request.auth.uid in memberIds`), chacun peut seulement ajouter ou retirer son propre `uid`, et seul le créateur supprime le groupe.
 
 ## Version
-- Expo SDK 57 (`expo` 57.0.34), React Native 0.86.3, expo-sqlite 57.0.7.
+- Expo SDK 57 (`expo` 57.0.34), React Native 0.86.3, expo-sqlite 57.0.7, firebase 13.5.1, TanStack Query 5.109.0, expo-notifications 57.0.26.
 
 Sortie de `npx expo-doctor@latest` :
 ```
@@ -44,4 +44,7 @@ Running 21 checks on your project...
 npm install
 npx expo start
 ```
-Copier `.env.example` en `.env` et renseigner la configuration Firebase (le fichier `.env` n'est pas commité).
+Copier `.env.example` en `.env` et renseigner la configuration Firebase (le fichier `.env` n'est pas commité). Dans la console Firebase, activer la connexion par email / mot de passe, créer la base Firestore et publier `firestore.rules`. Sans `.env`, les échéances, les rappels et le calendrier fonctionnent ; seuls les groupes sont indisponibles.
+
+## Limite connue
+Nager.Date ne fournit que les jours fériés à date fixe : les fêtes religieuses (Aïd, Mouled) n'apparaissent pas dans le calendrier.

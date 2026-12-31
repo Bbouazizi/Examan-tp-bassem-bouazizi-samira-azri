@@ -13,16 +13,17 @@ Dirassa aide un étudiant à suivre ses devoirs et examens, à être rappelé av
 |---|---|---|
 | Connexion / Inscription | Créer un compte et se connecter pour rejoindre ses groupes de révision | Firebase Auth |
 | Mes échéances | Ajouter, cocher et supprimer ses devoirs et examens, utilisable hors ligne | SQLite |
-| Détail d'une échéance | Matière, type, date limite et programmation d'un rappel la veille | SQLite + notification locale |
-| Groupes de révision | Créer un groupe par matière, voir les membres et les examens partagés du groupe | Firestore |
+| Détail d'une échéance | Matière, type, date limite, alerte si c'est un jour férié et rappel la veille | SQLite + REST + notification locale |
+| Groupes de révision | Créer un groupe par matière ou en rejoindre un avec son code | Firestore |
+| Détail d'un groupe | Partager des dates d'examen et les copier dans ses échéances | Firestore + SQLite |
 | Calendrier | Jours fériés tunisiens de l'année pour planifier ses révisions | REST (Nager.Date) via TanStack Query |
 
 ## Exigences obligatoires
 | Exigence | Réalisation prévue |
 |---|---|
 | Authentification Firebase | Écran de connexion email / mot de passe ; un compte est nécessaire pour créer ou rejoindre un groupe de révision |
-| Collection Firestore et règles | Collection `studyGroups` (name, subject, ownerId, memberIds, createdAt) : seuls les membres lisent le groupe, seul le créateur le modifie ou le supprime |
+| Collection Firestore et règles | Collection `studyGroups` (name, subject, ownerId, memberIds, createdAt) : sous-collection `exams` : seuls les membres lisent le groupe et ses examens, chacun peut rejoindre ou quitter un groupe, seul le créateur le supprime |
 | API REST avec TanStack Query | Nager.Date : `GET /api/v3/PublicHolidays/{année}/TN`, mis en cache par TanStack Query |
-| Table SQLite et migration | Table `tasks` (id, title, subject, kind, status, created_at) ; version 2 prévue : colonne `due_at` (date limite) pour trier et programmer les rappels |
+| Table SQLite et migration | Table `tasks` (id, title, subject, kind, status, created_at) ; version 2 : colonne `due_at` (date limite) pour trier et programmer les rappels |
 | Redémarrage hors ligne d'un écran | « Mes échéances » s'ouvre et se modifie sans réseau à la faculté, et garde les données après fermeture de l'application |
-| Notification locale planifiée | Rappel « Examen demain : nom de la matière » programmé la veille de la date limite (expo-notifications) |
+| Notification locale planifiée | Rappel « Examen demain : nom de la matière » programmé la veille de la date limite à 18 h (expo-notifications) |
