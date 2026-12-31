@@ -1,27 +1,34 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { formatDate } from '@/lib/dates';
 
 type Props = {
   title: string;
   subject: string;
   kind: 'devoir' | 'examen';
+  dueAt: number | null;
   done: boolean;
   onToggle: () => void;
+  onOpen: () => void;
   onRemove: () => void;
 };
 
-export function TaskRow({ title, subject, kind, done, onToggle, onRemove }: Props) {
+export function TaskRow({ title, subject, kind, dueAt, done, onToggle, onOpen, onRemove }: Props) {
   return (
     <View style={styles.row}>
       <Pressable
-        style={styles.main}
         onPress={onToggle}
+        hitSlop={8}
         accessibilityRole="checkbox"
+        accessibilityLabel={title}
         accessibilityState={{ checked: done }}
       >
         <Text style={styles.check}>{done ? '☑' : '☐'}</Text>
+      </Pressable>
+      <Pressable style={styles.main} onPress={onOpen} accessibilityRole="button">
         <View style={styles.texts}>
           <Text style={[styles.title, done && styles.done]}>{title}</Text>
           <Text style={styles.subject}>{subject}</Text>
+          {dueAt !== null && <Text style={styles.subject}>{formatDate(dueAt)}</Text>}
         </View>
         <Text style={[styles.badge, kind === 'examen' ? styles.exam : styles.homework]}>
           {kind === 'examen' ? 'Examen' : 'Devoir'}

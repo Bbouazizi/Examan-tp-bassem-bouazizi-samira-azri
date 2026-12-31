@@ -1,27 +1,31 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useTasks, type TaskKind } from '@/features/tasks/useTasks';
+import { DateField } from '@/components/DateField';
 import { TaskRow } from '@/components/TaskRow';
+import { useTasks, type TaskKind } from '@/features/tasks/useTasks';
 
 export default function TasksScreen() {
   const { tasks, add, toggle, remove } = useTasks();
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('');
+  const [dueAt, setDueAt] = useState<number | null>(null);
   const [kind, setKind] = useState<TaskKind>('devoir');
   const canSubmit = title.trim().length > 0 && subject.trim().length > 0;
 
   async function onAdd() {
     if (!canSubmit) return;
-    await add({ title: title.trim(), subject: subject.trim(), kind, status: 'todo' });
+    await add({ title: title.trim(), subject: subject.trim(), kind, status: 'todo', due_at: dueAt });
     setTitle('');
     setSubject('');
+    setDueAt(null);
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Dirassa</Text>
-      <TextInput style={styles.input} placeholder="Titre" value={title} onChangeText={setTitle} />
-      <TextInput style={styles.input} placeholder="Matière" value={subject} onChangeText={setSubject} />
+      <TextInput style={styles.input} placeholder="Titre" placeholderTextColor="#666" value={title} onChangeText={setTitle} />
+      <TextInput style={styles.input} placeholder="Matière" placeholderTextColor="#666" value={subject} onChangeText={setSubject} />
+      <DateField value={dueAt} onChange={setDueAt} />
       <View style={styles.kinds}>
         <View style={styles.kind}>
           <Button title="Devoir" color={kind === 'devoir' ? '#1d4ed8' : '#9ca3af'} onPress={() => setKind('devoir')} />
@@ -40,8 +44,10 @@ export default function TasksScreen() {
             title={item.title}
             subject={item.subject}
             kind={item.kind}
+            dueAt={item.due_at}
             done={item.status === 'done'}
             onToggle={() => toggle(item)}
+            onOpen={() => router.push({ pathname: '/task/[id]', params: { id: item.id } })}
             onRemove={() => remove(item.id)}
           />
         )}
@@ -52,9 +58,8 @@ export default function TasksScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, gap: 8 },
-  title: { fontSize: 24, fontWeight: '700' },
   input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 10 },
   kinds: { flexDirection: 'row', gap: 8 },
   kind: { flex: 1 },
-  empty: { textAlign: 'center', color: '#888', marginTop: 24 },
+  empty: { textAlign: 'center', color: '#666', marginTop: 24 },
 });
